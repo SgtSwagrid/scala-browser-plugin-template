@@ -22,17 +22,21 @@ scalacOptions ++= Seq(
   "-preview",
 )
 
-// Omnibrowser adds only its own library, so the tests add its testkit.
+// Omnibrowser is built from source, at the commit which
+// `project/sources.properties` pins, as is its sbt plugin.
+def omnibrowser(id: String) = Sources.project("SgtSwagrid/omnibrowser", id)
+
 lazy val `scala-browser-plugin-template` = project
   .in(file("."))
   .enablePlugins(OmnibrowserPlugin, ScalaUnidocPlugin)
+  .dependsOn(
+    omnibrowser("omnibrowser-core"),
+    omnibrowser("omnibrowser-testkit") % Test,
+  )
   .settings(
     packagePrefix := "com.alecdorrington",
-    libraryDependencies ++= Seq(
-      "com.alecdorrington" %% "omnibrowser-testkit" % omnibrowserVersion.value %
-        Test,
+    libraryDependencies +=
       "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
-    ),
     ScalaUnidoc / unidoc / scalacOptions ++= Seq(
       "-project",
       "Scala Browser Plugin Template",
