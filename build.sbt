@@ -22,9 +22,16 @@ scalacOptions ++= Seq(
   "-preview",
 )
 
-// Omnibrowser is built from source, at the commit which
-// `project/sources.properties` pins, as is its sbt plugin.
-def omnibrowser(id: String) = Sources.project("SgtSwagrid/omnibrowser", id)
+// Omnibrowser is built from source at this commit of its repository (see
+// `Sources`), the one `project/plugins-browser-plugin.sbt` builds its sbt
+// plugin at.
+val omnibrowserCommit = "4e30bab110cbdeeab6794da6f59c6e9ca6df6af7"
+
+def omnibrowser(id: String) = Sources.project(
+  "SgtSwagrid/omnibrowser",
+  omnibrowserCommit,
+  id,
+)
 
 lazy val `scala-browser-plugin-template` = project
   .in(file("."))
