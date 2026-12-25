@@ -11,7 +11,7 @@ addSbtPlugin("com.github.sbt" % "sbt-dynver" % "5.2.0")
 // own build, `omnibrowser-core` included, where it names this same commit (see `Sources`).
 // https://github.com/SgtSwagrid/omnibrowser
 BareBuildSyntax.dependsOn {
-  val commit = "8c22bc459ac95c942fdeb62e585ca8acab1d5d60"
+  val commit = "891542bbad3abf1c9d93902d0e927641a5926eff"
   ProjectRef(
     uri(s"https://github.com/SgtSwagrid/omnibrowser.git#$commit"),
     "sbt-omnibrowser",
