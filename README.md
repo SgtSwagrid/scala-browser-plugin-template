@@ -32,7 +32,7 @@ Replace every placeholder with real values for your project:
 | `organization` | Your organisation's package namespace, which also names your plugin in Firefox (as `<project>@<organization>`). | `org.nohungrydogs` |
 | `packagePrefix` | IntelliJ's implicit package prefix for all code files. | `org.nohungrydogs.dogfoodfinder` |
 | Name of the project (following `lazy val`) | Your plugin's name, which also names its packages. | `dog-food-finder` |
-| Scaladoc title (`-project` in `ScalaUnidoc / unidoc / scalacOptions`) | The title of your plugin's Scaladoc site. | `Dog Food Finder` |
+| Scaladoc title (`-project` in `ScalaUnidoc / unidoc / scalacOptions`) | The title of your plugin's Scaladoc, which `sbt unidoc` generates. | `Dog Food Finder` |
 
 ### 3. Write your plugin
 
