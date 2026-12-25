@@ -71,7 +71,7 @@ Then add the variable naming the plugin in each store (`CHROME_EXTENSION_ID`, `E
 From then on, each release is submitted to the stores automatically, and published once it passes their review.
 A store whose variable is not set is skipped.
 The zip for Safari is only attached to the release: it is submitted to no store.
-See [CONTRIBUTING.md](CONTRIBUTING.md#-publishing-workflow) for the details.
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md#-publishing-workflow) for the details.
 
 ## 👮‍♂️ License
 
@@ -81,7 +81,7 @@ In particular, and contra [LICENSE.md](LICENSE.md), you may remove the license t
 
 ## 🤝 Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) is also part of the template, and does not _necessarily_ apply to contributions to the template itself.
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) is also part of the template, and does not _necessarily_ apply to contributions to the template itself.
 The most important thing to know is that many of the configuration files are automatically synced from [Scala Browser Plugin Config](https://github.com/SgtSwagrid/scala-browser-plugin-config), and should be updated there rather than here.
 
 ## 👁️ See also
