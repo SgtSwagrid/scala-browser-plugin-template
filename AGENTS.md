@@ -28,6 +28,7 @@ This is a Scala browser plugin that does ...
 
 - A `/*` in a comment, as in a match pattern like `https://*/*`, opens a nested comment in Scala.
 - On Windows, if `sbt` cannot start its server, run it with `sbt --server`.
+- The plugin is built and tested with a Node.js that sbt downloads from nodejs.org when first needed (`project/ManagedNode.scala`, given to Omnibrowser by `project/ManagedNodeEnv.scala`), never the `node` on the `PATH`, so none need be installed, but that first run needs the network.
 - Tests run in Node, which has no DOM, and `FakeBrowser`'s pages are stand-ins without one.
   So code in a content script or page that touches the DOM cannot run in a test: keep DOM access in thin objects, and the logic that can be tested apart from it.
 
