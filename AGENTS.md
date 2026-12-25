@@ -21,6 +21,7 @@ This is a Scala browser plugin that does ...
 - `sbt omnibrowserBuild` builds it unpacked, for development, under `target/**/omnibrowser/development/<browser>/`, which a browser can load as it is.
   `sbt omnibrowserPackage` zips it for release, under `target/**/omnibrowser/release/`.
 - Files in `src/main/extension`, such as icons, are copied into the plugin as they are.
+  So what the plugin never loads is kept outside it: the icons were drawn from `src/main/icons/icon.svg`.
 - Versions come from git tags (`v1.2.3` is `1.2.3`), by sbt-dynver. Publishing a GitHub release packages it and attaches the zips (`publish.yml`).
 
 ### Gotchas
