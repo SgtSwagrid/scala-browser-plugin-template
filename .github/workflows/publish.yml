@@ -108,8 +108,7 @@ jobs:
             fi
           done
           shopt -s nullglob
-          # Omnibrowser before 0.6.0 names the package for Chromium -chrome.zip.
-          package=(*-chromium.zip *-chrome.zip)
+          package=(*-chromium.zip)
           if (( ${#package[@]} != 1 )); then
             echo "::error::Expected one package for Chromium, but found ${#package[@]}."
             exit 1
@@ -177,8 +176,7 @@ jobs:
             fi
           done
           shopt -s nullglob
-          # Omnibrowser before 0.6.0 names the package for Chromium -chrome.zip.
-          package=(*-chromium.zip *-chrome.zip)
+          package=(*-chromium.zip)
           if (( ${#package[@]} != 1 )); then
             echo "::error::Expected one package for Chromium, but found ${#package[@]}."
             exit 1
