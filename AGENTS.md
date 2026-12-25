@@ -21,6 +21,7 @@ This is a Scala browser plugin that does ...
 - `sbt omnibrowserBuild` builds it unpacked, for development, under `target/**/omnibrowser/development/<browser>/` (`chromium`, `firefox` and `safari`), which a browser can load as it is.
   `sbt omnibrowserPackage` zips it for release, under `target/**/omnibrowser/release/`, as `<name>-<version>-<browser>.zip`.
 - Files in `src/main/extension`, such as icons, are copied into the plugin as they are.
+  So what the plugin never loads is kept outside it: the icons were drawn from `src/main/icons/icon.svg`.
 - Versions come from git tags (`v1.2.3` is `1.2.3`), by sbt-dynver. Publishing a GitHub release packages it and attaches the zips (`publish.yml`), then submits the Chromium zip to the Chrome Web Store and Edge Add-ons, and the Firefox zip to Firefox Add-ons, each only once the variable naming the plugin there is set (`CHROME_EXTENSION_ID`, `EDGE_PRODUCT_ID`, `FIREFOX_ADDON_SLUG`; see `CONTRIBUTING.md`). The Safari zip is only attached.
 
 ### Gotchas
