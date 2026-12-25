@@ -119,7 +119,8 @@ On **Firefox for Android**, install it from [Firefox Add-ons](https://addons.moz
 
 ## 💻 Local development
 
-You'll need [sbt](https://www.scala-sbt.org/), [JDK 21](https://adoptium.net/) and [Node.js](https://nodejs.org/).
+You'll need [sbt](https://www.scala-sbt.org/) and [JDK 21](https://adoptium.net/).
+[Node.js](https://nodejs.org/), which builds the plugin and runs its tests, needn't be installed: sbt downloads its own when it is first needed.
 
 ```bash
 sbt omnibrowserBuild    # Builds the plugin, unpacked, for each browser.

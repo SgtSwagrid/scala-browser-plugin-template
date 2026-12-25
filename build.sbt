@@ -25,7 +25,7 @@ scalacOptions ++= Seq(
 // Omnibrowser is built from source at this commit of its repository (see
 // `Sources`), the one `project/plugins-browser-plugin.sbt` builds its sbt
 // plugin at.
-val omnibrowserCommit = "891542bbad3abf1c9d93902d0e927641a5926eff"
+val omnibrowserCommit = "9c6815259ebcf644cb54d01a4571b3ceda799b9e"
 
 def omnibrowser(id: String) = Sources.project(
   "SgtSwagrid/omnibrowser",
