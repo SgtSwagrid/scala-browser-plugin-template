@@ -44,8 +44,13 @@ lazy val `scala-browser-plugin-template` = project
     packagePrefix := "com.alecdorrington",
     libraryDependencies +=
       "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
-    ScalaUnidoc / unidoc / scalacOptions ++= Seq(
-      "-project",
-      "Scala Browser Plugin Template",
-    ),
+    // sbt already names the project to Scaladoc, after its artifact, so that
+    // name is replaced: an option given twice is warned of.
+    ScalaUnidoc / unidoc / scalacOptions ~= { options =>
+      val (before, after) = options.span(_ != "-project")
+      before ++ Seq(
+        "-project",
+        "Scala Browser Plugin Template",
+      ) ++ after.drop(2)
+    },
   )
