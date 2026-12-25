@@ -13,15 +13,15 @@ Keep it concise and actionable.
 
 This is a Scala browser plugin that does ...
 
-- It is written with [Omnibrowser](https://github.com/SgtSwagrid/omnibrowser): one object extending `BrowserExtension` defines the plugin, and the `sbt-omnibrowser` plugin (added by the synced `project/plugins-browser-plugin.sbt`) compiles it to JavaScript with Scala.js and lays it out for Chrome and Firefox.
+- It is written with [Omnibrowser](https://github.com/SgtSwagrid/omnibrowser): one object extending `BrowserExtension` defines the plugin, and the `sbt-omnibrowser` plugin (added by the synced `project/plugins-browser-plugin.sbt`) compiles it to JavaScript with Scala.js and lays it out for Chromium (Chrome, Edge and the rest), Firefox and Safari.
 - Omnibrowser, its sbt plugin included, is not taken from Maven Central but built from source, by reference (`Sources.project("SgtSwagrid/omnibrowser", omnibrowserCommit, "omnibrowser-core")` given to `dependsOn` in `build.sbt`), at the commit `omnibrowserCommit` gives there: sbt clones it at that commit and builds it with this build (`project/Sources.scala`, synced from Scala Config). The synced `project/plugins-browser-plugin.sbt` names the commit its sbt plugin is built at, so keep `omnibrowserCommit` the same as that one. `sbt -Dsources.SgtSwagrid/omnibrowser=../omnibrowser` builds the libraries from a checkout instead. Another library of mine is added the same way, with a commit of its own; if Omnibrowser depends on it too (as on Megalingual), both must name the same commit of it, or sbt refuses to load the two together (`Overlapping output directories`). Third-party dependencies stay on Maven Central.
 - Its parts are methods: `background()`, `contentScripts()`, `popup()` and `options()`.
   Content scripts load a bundle of their own, holding only what `contentScripts()` and the extension object's own vals reach.
   So keep what only the background or a page needs inside its method, or in an object of its own, not in a val on the extension object.
-- `sbt omnibrowserBuild` builds it unpacked, for development, under `target/**/omnibrowser/development/<browser>/`, which a browser can load as it is.
-  `sbt omnibrowserPackage` zips it for release, under `target/**/omnibrowser/release/`.
+- `sbt omnibrowserBuild` builds it unpacked, for development, under `target/**/omnibrowser/development/<browser>/` (`chromium`, `firefox` and `safari`), which a browser can load as it is.
+  `sbt omnibrowserPackage` zips it for release, under `target/**/omnibrowser/release/`, as `<name>-<version>-<browser>.zip`.
 - Files in `src/main/extension`, such as icons, are copied into the plugin as they are.
-- Versions come from git tags (`v1.2.3` is `1.2.3`), by sbt-dynver. Publishing a GitHub release packages it and attaches the zips (`publish.yml`).
+- Versions come from git tags (`v1.2.3` is `1.2.3`), by sbt-dynver. Publishing a GitHub release packages it and attaches the zips (`publish.yml`), then submits the Chromium zip to the Chrome Web Store and Edge Add-ons, and the Firefox zip to Firefox Add-ons, each only once the variable naming the plugin there is set (`CHROME_EXTENSION_ID`, `EDGE_PRODUCT_ID`, `FIREFOX_ADDON_SLUG`; see `CONTRIBUTING.md`). The Safari zip is only attached.
 
 ### Gotchas
 
