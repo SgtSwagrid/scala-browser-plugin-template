@@ -99,7 +99,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           sbt "show nodeExecutable" | tee "$RUNNER_TEMP/node.log"
-          node=$(tr -d '\r' < "$RUNNER_TEMP/node.log" | sed -E $'s/\x1b\\[[0-9;]*m//g' | grep -E '(bin/node|node\.exe)[[:space:]]*$' | tail -1 | sed -E 's/^\[[a-z]+\][[:space:]]*//')
+          node=$(tr -d '\r' < "$RUNNER_TEMP/node.log" | sed -E $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | grep -E '(bin/node|node\.exe)[[:space:]]*$' | tail -1 | sed -E 's/^\[[a-z]+\][[:space:]]*//')
           echo "sbt gave: $node"
           if command -v cygpath > /dev/null; then node=$(cygpath -u "$node"); fi
           ls -la "$(dirname "$node")"
@@ -129,4 +129,6 @@ jobs:
 
       - name: Package the plugin
         if: ${{ !cancelled() }}
-        run: sbt omnibrowserPackage
+        run: |
+          sbt omnibrowserPackage
+          find target -path '*omnibrowser*' \( -name '*.zip' -o -name '*-minified' \) -exec ls -ld {} +
