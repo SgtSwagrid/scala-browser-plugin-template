@@ -34,4 +34,4 @@ object ManagedNodeOmnibrowser extends AutoPlugin:
   override def trigger = allRequirements
 
   override lazy val projectSettings =
-    Seq(omnibrowserNode := Def.uncached(Some(ManagedNode.nodeExecutable.value)))
+    Seq(omnibrowserNode := Def.uncached(ManagedNode.nodeExecutable.value))

@@ -258,10 +258,15 @@ jobs:
           name: packages
           path: packages
 
-      - name: Install Node
-        uses: actions/setup-node@v7
+      - name: Install Java
+        uses: actions/setup-java@v6
         with:
-          node-version: "22"
+          java-version: "21"
+          distribution: "temurin"
+          cache: sbt
+
+      - name: Install SBT
+        uses: sbt/setup-sbt@v1
 
       - name: Prepare submission
         env:
@@ -278,12 +283,14 @@ jobs:
           # sbt 2 joins its arguments into one command line, so ; separates the commands.
           jq -n --arg version "${TAG#v}" '{version: {approval_notes: (
             "The add-on is written in Scala and compiled to JavaScript with Scala.js, " +
-            "so its source is attached. To build it from that source, install JDK 21, " +
-            "sbt (https://www.scala-sbt.org) and Node.js, then run\n\n" +
+            "so its source is attached. To build it from that source, install JDK 21 " +
+            "and sbt (https://www.scala-sbt.org), then run\n\n" +
             "    sbt \"set ThisBuild / version := \\\"" + $version + "\\\"; omnibrowserPackage\"\n\n" +
             "The add-on is then in target/out/sjs1/scala-*/*/omnibrowser/release/firefox, " +
             "and zipped beside it.")}}' > metadata.json
 
+      # web-ext runs on the Node.js that sbt downloads for the build, with the
+      # npx that came with it, rather than on the runner's own.
       - name: Submit for review
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
@@ -295,7 +302,8 @@ jobs:
               exit 1
             fi
           done
-          npx --yes web-ext@10.8.0 sign \
+          bin=$(dirname "$(sbt --no-colors --error "print nodeExecutable")")
+          PATH="$bin:$PATH" "$bin/npx" --yes web-ext@10.8.0 sign \
             --channel listed \
             --source-dir addon \
             --upload-source-code source.zip \
