@@ -1,0 +1,132 @@
+name: Managed Node.js on other platforms
+
+# A temporary check, on a branch that is never merged: that the Node.js which
+# sbt downloads itself (`project/ManagedNode.scala`) is downloaded, verified,
+# unpacked and used on each platform it names, with no other Node.js to hand.
+
+on:
+  push:
+    branches: [ claude/confident-clarke-fuyubc-verification ]
+
+permissions:
+  contents: read
+
+jobs:
+
+  managed-node:
+    name: ${{ matrix.os }} (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+          - os: ubuntu-24.04-arm
+            platform: linux-arm64
+          - os: macos-latest
+            platform: darwin-arm64
+          - os: macos-15-intel
+            platform: darwin-x64
+          - os: windows-latest
+            platform: win32-x64
+          - os: windows-11-arm
+            platform: win32-arm64
+
+    env:
+      WERROR: "true"
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Install SBT
+        uses: sbt/setup-sbt@v1
+        with:
+          disk-cache: false
+
+      - name: Describe the runner
+        run: |
+          uname -a
+          java -XshowSettings:properties -version 2>&1 | grep -E 'os\.(name|arch|version) ' || true
+          for tool in node npx npm; do
+            if location=$(command -v "$tool"); then
+              echo "System $tool: $location"
+            fi
+          done
+          node --version || true
+
+      # So that nothing can fall back to the runner's own Node.js: every node,
+      # npx, npm and corepack on the PATH is deleted, and the step fails if one
+      # can still be found.
+      - name: Remove the system Node.js
+        run: |
+          for tool in node npx npm corepack; do
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              hash -r
+              location=$(command -v "$tool") || break
+              echo "Deleting $location"
+              if [[ "$RUNNER_OS" == "Windows" ]]; then
+                rm -f "$location" "$location.exe" "$location.cmd" "$location.ps1" "$location.bat"
+              else
+                sudo rm -f "$location"
+              fi
+            done
+          done
+          hash -r
+          for tool in node npx npm; do
+            if command -v "$tool"; then
+              echo "::error::$tool is still on the PATH."
+              exit 1
+            fi
+          done
+          echo "No Node.js is left on the PATH."
+
+      - name: Download Node.js through sbt
+        if: ${{ !cancelled() }}
+        run: |
+          sbt "show nodeExecutable" | tee "$RUNNER_TEMP/node.log"
+          node=$(tr -d '\r' < "$RUNNER_TEMP/node.log" | sed -E $'s/\x1b\\[[0-9;]*m//g' | grep -E '(bin/node|node\.exe)[[:space:]]*$' | tail -1 | sed -E 's/^\[[a-z]+\][[:space:]]*//')
+          echo "sbt gave: $node"
+          if command -v cygpath > /dev/null; then node=$(cygpath -u "$node"); fi
+          ls -la "$(dirname "$node")"
+          version=$("$node" --version | tr -d '\r')
+          platform=$("$node" -p "process.platform + '-' + process.arch" | tr -d '\r')
+          echo "It reports version $version on $platform."
+          grep -q 'Verified the SHA-256' "$RUNNER_TEMP/node.log"
+          [[ "$version" == "v26.15.1" ]]
+          [[ "$platform" == "${{ matrix.platform }}" ]]
+
+      - name: Ask sbt for it again
+        if: ${{ !cancelled() }}
+        run: |
+          sbt "show nodeExecutable" | tee "$RUNNER_TEMP/again.log"
+          if grep -q 'Downloading Node.js' "$RUNNER_TEMP/again.log"; then
+            echo "::error::Node.js was downloaded a second time."
+            exit 1
+          fi
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: sbt testFull
+
+      - name: Build the plugin
+        if: ${{ !cancelled() }}
+        run: sbt omnibrowserBuild
+
+      - name: Package the plugin
+        if: ${{ !cancelled() }}
+        run: sbt omnibrowserPackage
